@@ -12,27 +12,25 @@ export function ExperienceSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const activeIdxRef = useRef(0);
 
-  // Scroll-pinned 3D stacked card deck: each card rises one by one & pushes previous cards back in depth
+  // Scroll-pinned 3D stacked card deck runs identically on BOTH mobile & desktop
   const updateDeck = useCallback(() => {
     const section = sectionRef.current;
     if (!section) return;
-    if (window.innerWidth < 1024) return;
 
     const rect = section.getBoundingClientRect();
     const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight);
     const raw = Math.min(1, Math.max(0, -rect.top / totalScrollable));
 
-    // Map raw scroll [0..1] smoothly across the 3 cards [0..2]
     const stage = raw * (EXPERIENCE.length - 1);
     const current = Math.min(EXPERIENCE.length - 1, Math.round(stage));
 
     cardRefs.current.forEach((card, idx) => {
       if (!card) return;
-      const diff = idx - stage; // >0 = upcoming below, 0 = active center, <0 = past pushed back
+      const diff = idx - stage;
 
       if (diff <= 0) {
         const back = Math.min(2, Math.abs(diff));
-        const y = -back * 26;
+        const y = -back * 22;
         const scale = 1 - back * 0.06;
         const rotX = back * 3.5;
         const opacity = Math.max(0.35, 1 - back * 0.28);
@@ -41,7 +39,7 @@ export function ExperienceSection() {
         card.style.zIndex = String(10 + idx);
       } else {
         const enter = Math.min(1, diff);
-        const y = enter * 110;
+        const y = enter * 105;
         const scale = 1 - enter * 0.04;
         const rot = enter * (idx % 2 === 0 ? -4 : 4);
         const opacity = Math.max(0, 1 - enter * 1.15);
@@ -76,32 +74,31 @@ export function ExperienceSection() {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative lg:min-h-[250vh]"
+      className="relative min-h-[230vh] lg:min-h-[250vh]"
     >
-      <div className="lg:sticky lg:top-0 lg:min-h-screen flex flex-col justify-center py-section px-gutter-md lg:px-gutter-xl overflow-x-clip">
+      <div className="sticky top-0 min-h-screen flex flex-col justify-center py-14 sm:py-section px-gutter-md lg:px-gutter-xl overflow-hidden">
         <div className="max-w-4xl mx-auto w-full">
-          <div className="text-center mb-gutter-xl">
+          <div className="text-center mb-8 sm:mb-gutter-xl">
             <span className="font-label text-label-sm text-primary uppercase tracking-widest block mb-2">
               Journey &amp; Milestones
             </span>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-on-surface">
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl text-on-surface">
               Five Years of Continuous Shipping.
             </h2>
           </div>
 
-          {/* Desktop: Scroll-Pinned 3D Stacked Card Deck */}
-          <div className="hidden lg:flex flex-col items-center">
-            <div className="relative w-full max-w-2xl h-[320px]">
+          <div className="flex flex-col items-center">
+            <div className="relative w-full max-w-2xl h-[310px] sm:h-[330px]">
               {EXPERIENCE.map((item, idx) => (
                 <article
                   key={item.title}
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  className="absolute inset-0 will-change-transform bg-surface-container-lowest rounded-[2rem] p-10 shadow-[0_24px_60px_-20px_rgba(28,27,24,0.14)] border border-outline-variant/40 flex flex-col justify-between"
+                  className="absolute inset-0 will-change-transform bg-surface-container-lowest rounded-[2rem] p-6 sm:p-10 shadow-[0_24px_60px_-20px_rgba(28,27,24,0.14)] border border-outline-variant/40 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between mb-3 sm:mb-4">
                       <span
                         className={`font-label text-label-sm uppercase tabular-nums ${
                           item.periodAccent
@@ -115,20 +112,20 @@ export function ExperienceSection() {
                         0{idx + 1} / 0{EXPERIENCE.length}
                       </span>
                     </div>
-                    <h3 className="font-display text-4xl text-on-surface">
+                    <h3 className="font-display text-2xl sm:text-4xl text-on-surface">
                       {item.title}
                     </h3>
-                    <p className="font-label text-label-sm text-primary uppercase mt-1.5">
+                    <p className="font-label text-[11px] sm:text-label-sm text-primary uppercase mt-1">
                       {item.org}
                     </p>
-                    <p className="font-body text-body-lg text-on-surface-variant mt-4 leading-relaxed">
+                    <p className="font-body text-body-sm sm:text-body-lg text-on-surface-variant mt-3 sm:mt-4 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
                     <span
-                      className={`font-label text-label-sm uppercase ${
+                      className={`font-label text-[11px] sm:text-label-sm uppercase ${
                         item.statusSuccess
                           ? "text-success"
                           : "text-on-surface-variant"
@@ -142,8 +139,7 @@ export function ExperienceSection() {
               ))}
             </div>
 
-            {/* Deck Progress Dots + Track */}
-            <div className="flex items-center gap-4 mt-10 w-64">
+            <div className="flex items-center gap-4 mt-8 sm:mt-10 w-56 sm:w-64">
               <div className="flex-1 h-1 rounded-full bg-surface-container-high overflow-hidden">
                 <div
                   ref={progressBarRef}
@@ -155,46 +151,6 @@ export function ExperienceSection() {
                 0{activeIdx + 1}/0{EXPERIENCE.length}
               </span>
             </div>
-          </div>
-
-          {/* Mobile: Clean Vertical Stack */}
-          <div className="lg:hidden flex flex-col gap-gutter-md">
-            {EXPERIENCE.map((item) => (
-              <article
-                key={item.title}
-                className="bg-surface-container-low rounded-3xl p-gutter-xl tonal-card flex flex-col justify-between gap-gutter-md"
-              >
-                <div>
-                  <span
-                    className={`font-label text-label-sm uppercase block mb-3 tabular-nums ${
-                      item.periodAccent
-                        ? "text-primary"
-                        : "text-on-surface-variant"
-                    }`}
-                  >
-                    {item.period}
-                  </span>
-                  <h3 className="font-display text-3xl text-on-surface">
-                    {item.title}
-                  </h3>
-                  <p className="font-label text-label-sm text-on-surface-variant uppercase mt-1">
-                    {item.org}
-                  </p>
-                  <p className="font-body text-body-md text-on-surface-variant mt-3">
-                    {item.desc}
-                  </p>
-                </div>
-                <span
-                  className={`font-label text-label-sm uppercase ${
-                    item.statusSuccess
-                      ? "text-success"
-                      : "text-on-surface-variant"
-                  }`}
-                >
-                  {item.status}
-                </span>
-              </article>
-            ))}
           </div>
         </div>
       </div>
