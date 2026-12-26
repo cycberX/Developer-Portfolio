@@ -1,50 +1,44 @@
 import type { Metadata, Viewport } from "next";
+import {
+  Instrument_Serif,
+  Instrument_Sans,
+  Source_Code_Pro,
+} from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
+import { LenisProvider } from "@/components/LenisProvider";
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const sourceCodePro = Source_Code_Pro({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-label",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#3e1de1ff",
+  themeColor: "#A6330C",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Sanskar Bandgar (mrsanskar) | Full Stack Developer & IT Engineering Student",
+  title: "Sanskar Bandgar — Borderless Kinetic Portfolio",
   description:
-    "Personal developer portfolio of Sanskar Bandgar based in Satara, Maharashtra, India. Showcasing full-stack web applications, cloud engineering capabilities, verified certifications, and collaboration proposals.",
-  keywords: [
-    "Sanskar Bandgar",
-    "mrsanskar",
-    "Full Stack Developer",
-    "Software Engineer",
-    "Next.js",
-    "React",
-    "TypeScript",
-    "Node.js",
-    "MongoDB",
-    "Cloud Computing",
-    "Satara",
-    "Maharashtra",
-    "SPPU",
-    "Developer Portfolio",
-  ],
-  authors: [{ name: "Sanskar Bandgar", url: "https://github.com/mrsanskar19" }],
-  creator: "Sanskar Bandgar",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://mrsanskar.vercel.app",
-    siteName: "Sanskar Bandgar Developer Portfolio",
-    title: "Sanskar Bandgar | Full Stack Developer & IT Engineering Student",
-    description:
-      "Explore real-world software projects, technical skills, and collaboration opportunities with Sanskar Bandgar.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Sanskar Bandgar | Full Stack Developer",
-    description:
-      "Explore software engineering projects, cloud architecture focus, and collaboration opportunities.",
-  },
+    "Independent Full-Stack & AI Developer crafting production Next.js platforms, autonomous RAG agents, and high-velocity client software.",
 };
 
 export default function RootLayout({
@@ -53,18 +47,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-body antialiased bg-background text-foreground">
-        {children}
-        <Toaster />
+    <html
+      lang="en"
+      className={`${instrumentSerif.variable} ${instrumentSans.variable} ${sourceCodePro.variable}`}
+    >
+      <body>
+        <LenisProvider>{children}</LenisProvider>
       </body>
     </html>
   );
